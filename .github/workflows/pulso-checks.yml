@@ -31,5 +31,16 @@ jobs:
           PULSO_RENDER: '1'
         run: flutter test test/pulso_render_test.dart
 
+      - name: Test the home, theme and layout first
+        run: >
+          flutter test
+          test/pulso_home_test.dart
+          test/home_ring_card_test.dart
+          test/home_strain_target_ring_test.dart
+          test/ui2_home_day_switcher_test.dart
+          test/russian_gallery_layout_test.dart
+          test/ui2_contrast_test.dart
+          test/ui2_tokens_test.dart
+
       - name: Test everything
         run: flutter test

@@ -587,7 +587,9 @@ void main() {
 
     expect(find.text('70'), findsNothing);
     expect(t.widget<DayNav>(find.byType(DayNav)).day, _yesterday);
-    expect(find.text('?'), findsNWidgets(2));
+    // How many of the unread values are on screen depends on the lead dial's
+    // height; that they read as unknown does not.
+    expect(find.text('?'), findsWidgets);
     expect(find.text('Try again'), findsOneWidget);
 
     // Retry occupies the action slot, so return via the date switcher.

@@ -24,6 +24,16 @@ void main() {
       }
       await loader.load();
     }
+    // The display face for large numerals; unloaded it measures as test boxes.
+    final display = FontLoader('Newsreader');
+    for (final w in [300, 400]) {
+      display.addFont(
+        File('assets/fonts/Newsreader/Newsreader-$w.ttf').readAsBytes().then(
+              (bytes) => ByteData.sublistView(Uint8List.fromList(bytes)),
+            ),
+      );
+    }
+    await display.load();
   });
 
   for (final (width, scale) in [(320.0, 1.0), (320.0, 2.0), (390.0, 3.1)]) {
