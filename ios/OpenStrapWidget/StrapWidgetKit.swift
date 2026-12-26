@@ -423,27 +423,45 @@ enum SW {
       return a <= 1 ? p.good : (a <= 2 ? p.warn : p.bad)
     }
 
+    private func zoneArc(_ zone: (Double, Double, Color)) -> some View {
+      let from = CGFloat(Self.at(zone.0))
+      let to = CGFloat(Self.at(zone.1))
+      return Circle()
+        .trim(from: from, to: to)
+        .stroke(zone.2, style: StrokeStyle(lineWidth: line, lineCap: .round))
+        .rotationEffect(.degrees(120)) // trim 0 at 7 o'clock, the arc's start
+    }
+
+    private func dot(_ p: Pal) -> some View {
+      let outer: CGFloat = line * 2.1
+      let ring: CGFloat = line * 1.6
+      let hole: CGFloat = line * 0.8
+      return ZStack {
+        Circle().fill(p.card).frame(width: outer, height: outer)
+        Circle().fill(dotColor(p)).frame(width: ring, height: ring)
+        Circle().fill(p.card).frame(width: hole, height: hole)
+      }
+    }
+
     var body: some View {
       let p = SW.pal
       // The arc's centre line sits on the frame edge, as `Ring` draws it.
-      let r = size / 2
-      let zones = Self.zones(twoSided, p)
+      let r: CGFloat = size / 2
+      let zones: [(Double, Double, Color)] = Self.zones(twoSided, p)
       // The dot, on the arc's centre line: 0 degrees is 3 o'clock, z = 0 is
       // the top (-90), each z is 50 degrees.
-      let angle = (-90 + min(max(z, -3), 3) / 3 * 150) * .pi / 180
-      ZStack {
-        ForEach(Array(zones.enumerated()), id: \.offset) { _, zone in
-          Circle()
-            .trim(from: Self.at(zone.0), to: Self.at(zone.1))
-            .stroke(zone.2, style: StrokeStyle(lineWidth: line, lineCap: .round))
-            .rotationEffect(.degrees(120)) // trim 0 at 7 o'clock, the arc's start
+      // Typed step by step: as one expression this mixes Double and CGFloat
+      // and older Xcodes give up type-checking it.
+      let clamped: Double = min(max(z, -3), 3)
+      let degrees: Double = -90 + clamped * 50
+      let angle: Double = degrees * Double.pi / 180
+      let dx: CGFloat = r * CGFloat(cos(angle))
+      let dy: CGFloat = r * CGFloat(sin(angle))
+      return ZStack {
+        ForEach(zones.indices, id: \.self) { i in
+          zoneArc(zones[i])
         }
-        ZStack {
-          Circle().fill(p.card).frame(width: line * 2.1, height: line * 2.1)
-          Circle().fill(dotColor(p)).frame(width: line * 1.6, height: line * 1.6)
-          Circle().fill(p.card).frame(width: line * 0.8, height: line * 0.8)
-        }
-        .offset(x: r * cos(angle), y: r * sin(angle))
+        dot(p).offset(x: dx, y: dy)
         Image(systemName: symbol)
           .font(.system(size: size * 0.32, weight: .medium))
           .foregroundStyle(iconColor)
@@ -469,7 +487,7 @@ enum SW {
       ZStack {
         ForEach(0..<max(segments, 1), id: \.self) { i in
           Circle()
-            .trim(from: gap * Double(i), to: gap * Double(i) + gap * 0.3)
+            .trim(from: CGFloat(gap * Double(i)), to: CGFloat(gap * (Double(i) + 0.3)))
             .stroke(i < lit ? color : p.track,
                     style: StrokeStyle(lineWidth: line, lineCap: .round))
             .rotationEffect(.degrees(-90))
