@@ -776,6 +776,42 @@ class Ring extends CustomPainter implements GuideRing {
       o.target != target;
 }
 
+/// Pulso's score scale: a 220 degree arc of fine ticks, open at the bottom,
+/// with one long tick at the reading. A [Ring] so placeholders and guides treat
+/// it as the dial it replaces. No value draws the unlit scale alone.
+class TickDial extends Ring {
+  TickDial(super.v, super.color, super.track, {super.t});
+
+  static const _n = 91, _sweep = 220.0, _start = 200.0;
+
+  @override
+  void paint(Canvas cv, Size s) {
+    final c = Offset(s.width / 2, s.height / 2);
+    final r = min(s.width, s.height) / 2 - 1;
+    if (r <= 0) return;
+    final has = v.isFinite && v > 0;
+    final to = has ? v.clamp(0.0, 1.0) * t.clamp(0.0, 1.0) : 0.0;
+    final needle = has ? (to * (_n - 1)).round() : -1;
+    for (var i = 0; i < _n; i++) {
+      final f = i / (_n - 1);
+      final a = (_start - _sweep * f) * pi / 180;
+      final d = Offset(cos(a), -sin(a));
+      final lit = i <= needle;
+      final len = i == needle ? .20 : (i % 9 == 0 ? .125 : .075);
+      cv.drawLine(
+        c + d * (r * (1 - len)),
+        c + d * r,
+        Paint()
+          ..strokeCap = StrokeCap.round
+          ..strokeWidth = lit ? 2 : 1.4
+          ..color = lit
+              ? color.withValues(alpha: .4 + .6 * i / max(needle, 1))
+              : track,
+      );
+    }
+  }
+}
+
 /// A target on a [Ring], as fractions of one lap: a tick at [at], and a zone
 /// from [low] to [high] when both are set.
 ///

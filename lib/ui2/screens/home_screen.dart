@@ -2060,7 +2060,10 @@ class _Dial extends StatelessWidget {
   final _RingState r;
   final double stroke;
 
-  const _Dial(this.r, {required this.stroke});
+  /// Draw a finished ring as the tick scale (the lead dial).
+  final bool ticks;
+
+  const _Dial(this.r, {required this.stroke, this.ticks = false});
 
   @override
   Widget build(BuildContext c) {
@@ -2102,6 +2105,8 @@ class _Dial extends StatelessWidget {
             ? StageRing(stages, p.track,
                 stroke: stroke, t: animate(c, 1), background: p.card,
                 )
+            : ticks
+            ? TickDial(r.frac ?? 0, r.arc(p), p.track, t: animate(c, 1))
             : Ring(r.frac ?? 0, r.arc(p), p.track,
                 stroke: stroke,
                 t: animate(c, 1),
@@ -2131,36 +2136,42 @@ class _HeroRing extends StatelessWidget {
       onTap: onTap,
       semanticLabel: waiting ? r.label : r.spoken,
       child: Column(children: [
-        const SizedBox(height: S.x2),
-        SizedBox(
-          width: 184,
-          height: 184,
-          child: Stack(alignment: Alignment.center, children: [
-            Positioned.fill(
-              child: Slow(
-                section: r.kind,
-                memoryId: 'home-ring-${r.kind.name}',
-                child: _Dial(
-                    waiting ? _ringOf(r.kind, const HomeData(), l) : r,
-                    stroke: 13),
-              ),
-            ),
-            if (scored)
-              Padding(
-                padding: const EdgeInsets.all(S.x8),
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Figure(r.value,
-                      section: r.kind,
-                      style: F.n48
-                          .copyWith(color: r.provisional ? p.ink3 : p.ink)),
-                ),
-              )
-            else
-              Icon(r.icon, size: 32, color: r.ink(p)),
-          ]),
-        ),
         const SizedBox(height: S.x3),
+        // The scale is open at the bottom, so its empty fifth is given back to
+        // the words. The calibrating ring is a full circle and keeps it.
+        Align(
+          alignment: Alignment.topCenter,
+          heightFactor: r.calibrating && !waiting ? 1 : .76,
+          child: SizedBox(
+            width: 248,
+            height: 248,
+            child: Stack(alignment: Alignment.center, children: [
+              Positioned.fill(
+                child: Slow(
+                  section: r.kind,
+                  memoryId: 'home-ring-${r.kind.name}',
+                  child: _Dial(
+                      waiting ? _ringOf(r.kind, const HomeData(), l) : r,
+                      stroke: 13,
+                      ticks: true),
+                ),
+              ),
+              if (scored)
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: S.x12),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Figure(r.value,
+                        section: r.kind,
+                        style: F.hero.copyWith(
+                            color: r.provisional ? p.ink3 : p.ink)),
+                  ),
+                )
+              else
+                Icon(r.icon, size: 32, color: r.ink(p)),
+            ]),
+          ),
+        ),
         if (scored) ...[
           Text(r.label.toUpperCase(),
               style: F.over.copyWith(color: p.ink3),
@@ -2168,7 +2179,7 @@ class _HeroRing extends StatelessWidget {
           const SizedBox(height: S.x1),
           Figure(presentationText(l, r.sub),
               section: r.kind,
-              style: F.head.copyWith(color: r.ink(p)),
+              style: F.say.copyWith(color: p.ink),
               textAlign: TextAlign.center),
         ] else
           _RingText(r, align: TextAlign.center),

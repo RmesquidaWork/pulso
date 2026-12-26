@@ -808,6 +808,12 @@ flutter:
           weight: 700
         - asset: assets/fonts/BarlowCondensed/BarlowCondensed-ExtraBold.ttf
           weight: 800
+    - family: Newsreader
+      fonts:
+        - asset: assets/fonts/Newsreader/Newsreader-300.ttf
+          weight: 300
+        - asset: assets/fonts/Newsreader/Newsreader-400.ttf
+          weight: 400
     - family: Manrope
       fonts:
         - asset: assets/fonts/Manrope/Manrope-400.ttf

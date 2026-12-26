@@ -1,10 +1,10 @@
-# Analyzer and the tests around what Pulso changes. Needs no secrets.
+# Analyzer, a render of the home card, and the whole test suite. Needs no secrets.
 name: pulso-checks
 
 on:
   workflow_dispatch:
   push:
-    branches: [pulso]
+    branches: [pulso, pulso-diseno]
 
 permissions:
   contents: read
@@ -26,13 +26,10 @@ jobs:
       - name: Analyze
         run: flutter analyze
 
-      - name: Test the home rings, theme tokens and contrast
-        run: >
-          flutter test
-          test/pulso_home_test.dart
-          test/home_ring_card_test.dart
-          test/home_strain_target_ring_test.dart
-          test/home_sleep_ring_widget_test.dart
-          test/home_provisional_sleep_test.dart
-          test/ui2_tokens_test.dart
-          test/ui2_contrast_test.dart
+      - name: Render the home card
+        env:
+          PULSO_RENDER: '1'
+        run: flutter test test/pulso_render_test.dart
+
+      - name: Test everything
+        run: flutter test

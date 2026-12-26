@@ -35,14 +35,14 @@ import 'package:flutter/material.dart';
 /// [P.fill] (accent as a filled surface under [P.inkOnFill]) first.
 class C {
   // primary
-  static const green = Color(0xFF22C55E);
-  static const greenD = Color(0xFF16A34A);
-  static const blue = Color(0xFF3B82F6);
-  static const purple = Color(0xFF8B5CF6);
+  static const green = Color(0xFF6FC29B);
+  static const greenD = Color(0xFF3D9870);
+  static const blue = Color(0xFF7F92DE);
+  static const purple = Color(0xFFA48AD4);
 
   // secondary
-  static const orange = Color(0xFFF97316);
-  static const red = Color(0xFFEF4444);
+  static const orange = Color(0xFFDB935E);
+  static const red = Color(0xFFD9705F);
   static const teal = Color(0xFF14B8A6);
   static const yellow = Color(0xFFEAB308);
   static const pink = Color(0xFFEC4899);
@@ -135,24 +135,24 @@ class P {
 
   static P of(BuildContext c) => P(Theme.of(c).brightness == Brightness.dark);
 
-  Color get bg => dark ? const Color(0xFF08090B) : C.n50;
-  Color get card => dark ? const Color(0xFF131518) : C.white;
-  Color get card2 => dark ? const Color(0xFF1B1E22) : C.n100;
-  Color get line => dark ? const Color(0xFF25282D) : C.n200;
-  Color get track => dark ? const Color(0xFF2A2E34) : C.n200;
+  Color get bg => dark ? const Color(0xFF0D0C0B) : C.n50;
+  Color get card => dark ? const Color(0xFF161412) : C.white;
+  Color get card2 => dark ? const Color(0xFF1D1A18) : C.n100;
+  Color get line => dark ? const Color(0xFF2A2724) : C.n200;
+  Color get track => dark ? const Color(0xFF35312D) : C.n200;
 
   /// The colour an elevated surface casts. Black in the dark theme: a navy
   /// shadow is lighter than the dark page and reads as a glow, not a shadow.
   Color get shadow => dark ? const Color(0xFF000000) : C.n900;
 
-  Color get ink => dark ? const Color(0xFFF5F6F7) : C.n900;
-  Color get ink2 => dark ? const Color(0xFFA3A9B2) : C.n600;
+  Color get ink => dark ? const Color(0xFFF1ECE3) : C.n900;
+  Color get ink2 => dark ? const Color(0xFFB5ADA2) : C.n600;
 
   /// The muted caption ink. Hand-solved to clear 4.5:1 on [card2], the darkest
   /// (light theme) / lightest (dark theme) surface it can sit on — so it is
   /// legible on every surface, not just the one it was eyeballed against.
   /// The values it replaces measured 4.34:1 and 3.21:1 respectively.
-  Color get ink3 => dark ? const Color(0xFF8A9099) : const Color(0xFF627188);
+  Color get ink3 => dark ? const Color(0xFF9A938A) : const Color(0xFF627188);
 
   /// The ink that goes on top of a [fill]. White by construction — [fill]
   /// darkens the accent until white clears AA on it.
@@ -309,30 +309,55 @@ class F {
       fontWeight: FontWeight.w600,
       letterSpacing: .5);
 
+  /// Pulso's display face: Newsreader, a light serif bundled with the app. Only
+  /// for large numerals and the one sentence a screen leads with. Glyphs it does
+  /// not have (Cyrillic, Thai, Chinese) fall through to the text face.
+  static const _d = 'Newsreader';
+  static const _db = [_f, 'Manrope'];
+
+  /// The home score.
+  static const hero = TextStyle(
+      fontFamily: _d,
+      fontFamilyFallback: _db,
+      fontSize: 96,
+      height: 1,
+      fontWeight: FontWeight.w300,
+      letterSpacing: -4,
+      fontFeatures: _tab);
+
+  /// The sentence under it.
+  static const say = TextStyle(
+      fontFamily: _d,
+      fontFamilyFallback: _db,
+      fontSize: 23,
+      height: 28 / 23,
+      fontWeight: FontWeight.w300,
+      letterSpacing: -.2);
+
   // Numerals — a parallel display ramp. Tabular, so a live value never jitters
   // its own layout as digits change.
   static const n48 = TextStyle(
-      fontFamily: _f,
-      fontFamilyFallback: _fb,
+      fontFamily: _d,
+      fontFamilyFallback: _db,
       fontSize: 48,
       height: 1,
-      fontWeight: FontWeight.w700,
+      fontWeight: FontWeight.w400,
       letterSpacing: -1.8,
       fontFeatures: _tab);
   static const n34 = TextStyle(
-      fontFamily: _f,
-      fontFamilyFallback: _fb,
+      fontFamily: _d,
+      fontFamilyFallback: _db,
       fontSize: 34,
       height: 1,
-      fontWeight: FontWeight.w700,
+      fontWeight: FontWeight.w400,
       letterSpacing: -1.2,
       fontFeatures: _tab);
   static const n24 = TextStyle(
-      fontFamily: _f,
-      fontFamilyFallback: _fb,
+      fontFamily: _d,
+      fontFamilyFallback: _db,
       fontSize: 24,
       height: 1,
-      fontWeight: FontWeight.w700,
+      fontWeight: FontWeight.w400,
       letterSpacing: -.7,
       fontFeatures: _tab);
   static const n17 = TextStyle(
