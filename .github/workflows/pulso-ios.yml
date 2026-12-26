@@ -1,11 +1,12 @@
-# Personal build: checks the code, then produces an unsigned .ipa to sideload.
-# Needs no secrets. Runs on every push to the pulso branch.
+# Personal build: produces an unsigned .ipa to sideload.
+# Needs no secrets. Runs when app code changes on the pulso branch.
 name: pulso-ios
 
 on:
   workflow_dispatch:
   push:
     branches: [pulso]
+    paths: ['lib/**', 'ios/**', 'assets/**', 'pubspec.*']
 
 permissions:
   contents: read
@@ -15,33 +16,6 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  checks:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-
-      - uses: subosito/flutter-action@v2
-        with:
-          flutter-version: '3.41.6'
-
-      - run: flutter pub get
-
-      - name: Analyze
-        run: flutter analyze
-
-      - name: Test the home rings, theme tokens and contrast
-        run: >
-          flutter test
-          test/pulso_home_test.dart
-          test/home_ring_card_test.dart
-          test/home_strain_target_ring_test.dart
-          test/home_sleep_ring_widget_test.dart
-          test/home_provisional_sleep_test.dart
-          test/ui2_tokens_test.dart
-          test/ui2_contrast_test.dart
-
   # Standard Mac runner: upstream's xcode-27 image is a preview and can queue
   # for a long time. An older SDK only affects the unfolded iPhone Duo.
   ios:

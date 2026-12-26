@@ -1,0 +1,38 @@
+# Analyzer and the tests around what Pulso changes. Needs no secrets.
+name: pulso-checks
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [pulso]
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.41.6'
+
+      - run: flutter pub get
+
+      - name: Analyze
+        run: flutter analyze
+
+      - name: Test the home rings, theme tokens and contrast
+        run: >
+          flutter test
+          test/pulso_home_test.dart
+          test/home_ring_card_test.dart
+          test/home_strain_target_ring_test.dart
+          test/home_sleep_ring_widget_test.dart
+          test/home_provisional_sleep_test.dart
+          test/ui2_tokens_test.dart
+          test/ui2_contrast_test.dart
