@@ -345,11 +345,11 @@ class F {
       letterSpacing: -1.8,
       fontFeatures: _tab);
   static const n34 = TextStyle(
-      fontFamily: _d,
-      fontFamilyFallback: _db,
+      fontFamily: _f,
+      fontFamilyFallback: _fb,
       fontSize: 34,
       height: 1,
-      fontWeight: FontWeight.w400,
+      fontWeight: FontWeight.w700,
       letterSpacing: -1.2,
       fontFeatures: _tab);
   static const n24 = TextStyle(
