@@ -1218,7 +1218,14 @@ class RingTrio extends StatelessWidget {
             if (i > 0) const SizedBox(height: S.x2),
             _RingRow(rings[i], onTap: _open(c, rings[i].kind)),
           ]
-        else
+        else if (!noScores) ...[
+          _HeroRing(rings.first, onTap: _open(c, rings.first.kind)),
+          const SizedBox(height: S.x4),
+          for (final r in rings.skip(1)) ...[
+            Divider(height: 1, thickness: 1, color: P.of(c).line),
+            _RingRow(r, onTap: _open(c, r.kind)),
+          ],
+        ] else
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -2106,7 +2113,71 @@ class _Dial extends StatelessWidget {
   }
 }
 
-/// The default: three across, the number under the ring rather than inside it.
+/// Pulso: recovery leads the page. A 0-100 score is short enough to sit inside
+/// its own dial; any other state (calibrating, sleeping, absent) keeps the icon
+/// inside and its words underneath, exactly as [_RingText] writes them.
+class _HeroRing extends StatelessWidget {
+  final _RingState r;
+  final VoidCallback? onTap;
+  const _HeroRing(this.r, {this.onTap});
+
+  @override
+  Widget build(BuildContext c) {
+    final p = P.of(c);
+    final l = AppLocalizations.of(c);
+    final waiting = Shown.waiting(c, r.kind);
+    final scored = !waiting && r.measured && r.frac != null;
+    return Pressable(
+      onTap: onTap,
+      semanticLabel: waiting ? r.label : r.spoken,
+      child: Column(children: [
+        const SizedBox(height: S.x2),
+        SizedBox(
+          width: 184,
+          height: 184,
+          child: Stack(alignment: Alignment.center, children: [
+            Positioned.fill(
+              child: Slow(
+                section: r.kind,
+                memoryId: 'home-ring-${r.kind.name}',
+                child: _Dial(
+                    waiting ? _ringOf(r.kind, const HomeData(), l) : r,
+                    stroke: 13),
+              ),
+            ),
+            if (scored)
+              Padding(
+                padding: const EdgeInsets.all(S.x8),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Figure(r.value,
+                      section: r.kind,
+                      style: F.n48
+                          .copyWith(color: r.provisional ? p.ink3 : p.ink)),
+                ),
+              )
+            else
+              Icon(r.icon, size: 32, color: r.ink(p)),
+          ]),
+        ),
+        const SizedBox(height: S.x3),
+        if (scored) ...[
+          Text(r.label.toUpperCase(),
+              style: F.over.copyWith(color: p.ink3),
+              textAlign: TextAlign.center),
+          const SizedBox(height: S.x1),
+          Figure(presentationText(l, r.sub),
+              section: r.kind,
+              style: F.head.copyWith(color: r.ink(p)),
+              textAlign: TextAlign.center),
+        ] else
+          _RingText(r, align: TextAlign.center),
+      ]),
+    );
+  }
+}
+
+/// Vitals only: three across, the number under the ring rather than inside it.
 /// Inside is where a duration overflows its own circle at the first
 /// accessibility step, and nothing about "7h 45m" gets shorter.
 class _RingColumn extends StatelessWidget {

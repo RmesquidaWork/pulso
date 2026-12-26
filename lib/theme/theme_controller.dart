@@ -4,8 +4,7 @@
 // before notifying) so the 546 `AppColors.x` call sites always resolve to the
 // mode being rendered, and it drives the system status-bar icon brightness.
 //
-// First launch follows the OS: if the phone is in dark mode, OpenStrap opens in
-// "Ember on Char" from the login/signup screen onward. The choice is persisted
+// First launch opens dark (Pulso fork). The choice is persisted
 // and editable later from onboarding and Profile; UI updates live on change.
 
 import 'package:flutter/material.dart';
@@ -56,8 +55,10 @@ class ThemeController extends ChangeNotifier {
 
   static AppThemeChoice _parse(String? s) => switch (s) {
         'light' => AppThemeChoice.light,
-        'dark' => AppThemeChoice.dark,
-        _ => AppThemeChoice.system,
+        'system' => AppThemeChoice.system,
+        // Pulso: nothing chosen yet opens dark. System and Light stay in
+        // Settings and are honoured once picked.
+        _ => AppThemeChoice.dark,
       };
 
   AppThemeChoice get choice => _choice;

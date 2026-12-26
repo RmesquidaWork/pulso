@@ -1,0 +1,60 @@
+# Personal build: checks the code, then produces an unsigned .ipa to sideload.
+# Needs no secrets. Runs on every push to the pulso branch.
+name: pulso-ios
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [pulso]
+
+permissions:
+  contents: read
+
+jobs:
+  ios:
+    runs-on: xcode-27
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.41.6'
+
+      # Blank on purpose: no companion server, no telemetry, everything local.
+      - run: printf 'COMPANION_URL=\nBACKEND_URL=\n' > .env
+
+      - run: dart pub global activate flutterfire_cli 1.4.0
+
+      - run: flutter pub get
+
+      - name: Analyze
+        run: flutter analyze
+
+      - name: Test the home rings, theme tokens and contrast
+        run: >
+          flutter test
+          test/pulso_home_test.dart
+          test/home_ring_card_test.dart
+          test/home_strain_target_ring_test.dart
+          test/home_sleep_ring_widget_test.dart
+          test/home_provisional_sleep_test.dart
+          test/ui2_tokens_test.dart
+          test/ui2_contrast_test.dart
+
+      - name: Build unsigned iOS app
+        run: flutter build ios --release --no-codesign --dart-define-from-file=.env
+
+      # The Watch app cannot survive a free-account re-sign (see build.yml).
+      - name: Package unsigned IPA
+        run: |
+          rm -rf build/ios/iphoneos/Runner.app/Watch
+          mkdir -p dist/Payload
+          cp -R build/ios/iphoneos/Runner.app dist/Payload/
+          (cd dist && zip -qr -y ../pulso-unsigned.ipa Payload)
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pulso-ipa
+          path: pulso-unsigned.ipa
