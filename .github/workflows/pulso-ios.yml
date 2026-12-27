@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
   push:
     branches: [pulso]
-    paths: ['lib/**', 'ios/**', 'assets/**', 'pubspec.*']
+    paths: ['lib/**', 'ios/**', 'assets/**', 'pubspec.*', '.github/workflows/pulso-ios.yml']
 
 permissions:
   contents: read
@@ -19,7 +19,12 @@ jobs:
   # Standard Mac runner: upstream's xcode-27 image is a preview and can queue
   # for a long time. An older SDK only affects the unfolded iPhone Duo.
   ios:
-    runs-on: macos-latest
+    # Apple-silicon and Intel Macs queue separately; whichever is free wins.
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, macos-26-intel, macos-15-intel]
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -49,5 +54,5 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: pulso-ipa
+          name: pulso-ipa-${{ matrix.os }}
           path: pulso-unsigned.ipa
