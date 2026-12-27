@@ -4,6 +4,7 @@ import AudioToolbox
 import AVFoundation
 import BackgroundTasks
 import CoreMotion
+import Vision
 #if canImport(FoundationModels)
 import FoundationModels
 #endif
@@ -127,6 +128,10 @@ import FoundationModels
     // Per-type WRITE authorization status → Dart. See HealthAuthBridge.swift.
     if let registrar = registry.registrar(forPlugin: "HealthAuthBridge") {
       HealthAuthBridge.register(messenger: registrar.messenger())
+    }
+    // Diary photos: camera or picker, and the number on a scale.
+    if let registrar = registry.registrar(forPlugin: "PhotoBridge") {
+      PhotoBridge.register(messenger: registrar.messenger())
     }
     if let registrar = registry.registrar(forPlugin: "ShortcutSyncBridge") {
       ShortcutSyncBridge.shared.attach(messenger: registrar.messenger())
@@ -577,5 +582,134 @@ enum AppleIntelligenceBridge {
     default:
       return "unsupported"
     }
+  }
+}
+
+// Pulso: one picture for the diary (camera or system picker), and the text in
+// it. Vision runs on the phone; nothing is sent. The JPEG is redrawn, so the
+// original's location and other metadata are not kept. The Dart side is
+// lib/data/photo_diary.dart.
+final class PhotoBridge: NSObject, UIImagePickerControllerDelegate,
+  UINavigationControllerDelegate, UIAdaptivePresentationControllerDelegate
+{
+  static let shared = PhotoBridge()
+  private var pending: FlutterResult?
+  private var wantsText = false
+
+  static func register(messenger: FlutterBinaryMessenger) {
+    let channel = FlutterMethodChannel(name: "pulso/photo", binaryMessenger: messenger)
+    channel.setMethodCallHandler { call, result in
+      guard call.method == "take" else {
+        result(FlutterMethodNotImplemented)
+        return
+      }
+      let args = call.arguments as? [String: Any] ?? [:]
+      shared.take(
+        camera: args["camera"] as? Bool ?? true, read: args["read"] as? Bool ?? false,
+        result: result)
+    }
+  }
+
+  private func take(camera: Bool, read: Bool, result: @escaping FlutterResult) {
+    guard pending == nil else {
+      result(FlutterError(code: "busy", message: nil, details: nil))
+      return
+    }
+    guard camera else {
+      present(.photoLibrary, read: read, result: result)
+      return
+    }
+    guard UIImagePickerController.isSourceTypeAvailable(.camera) else {
+      result(FlutterError(code: "unavailable", message: nil, details: nil))
+      return
+    }
+    AVCaptureDevice.requestAccess(for: .video) { ok in
+      DispatchQueue.main.async {
+        if ok {
+          self.present(.camera, read: read, result: result)
+        } else {
+          result(FlutterError(code: "denied", message: nil, details: nil))
+        }
+      }
+    }
+  }
+
+  private func present(
+    _ source: UIImagePickerController.SourceType, read: Bool, result: @escaping FlutterResult
+  ) {
+    let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+    let scene = scenes.first { $0.activationState == .foregroundActive } ?? scenes.first
+    var top = (scene?.windows.first { $0.isKeyWindow } ?? scene?.windows.first)?
+      .rootViewController
+    while let next = top?.presentedViewController { top = next }
+    guard let host = top, pending == nil else {
+      result(FlutterError(code: "unavailable", message: nil, details: nil))
+      return
+    }
+    pending = result
+    wantsText = read
+    let picker = UIImagePickerController()
+    picker.sourceType = source
+    picker.delegate = self
+    host.present(picker, animated: true)
+    picker.presentationController?.delegate = self
+  }
+
+  private func finish(_ value: Any?) {
+    let reply = pending
+    pending = nil
+    reply?(value)
+  }
+
+  func imagePickerControllerDidCancel(_ picker: UIImagePickerController) {
+    picker.dismiss(animated: true)
+    finish(nil)
+  }
+
+  func presentationControllerDidDismiss(_ presentationController: UIPresentationController) {
+    finish(nil)
+  }
+
+  func imagePickerController(
+    _ picker: UIImagePickerController,
+    didFinishPickingMediaWithInfo info: [UIImagePickerController.InfoKey: Any]
+  ) {
+    picker.dismiss(animated: true)
+    guard let image = info[.originalImage] as? UIImage else {
+      finish(FlutterError(code: "failed", message: nil, details: nil))
+      return
+    }
+    let read = wantsText
+    DispatchQueue.global(qos: .userInitiated).async {
+      let reply = PhotoBridge.save(image, read: read)
+      DispatchQueue.main.async { self.finish(reply) }
+    }
+  }
+
+  private static func save(_ image: UIImage, read: Bool) -> Any {
+    let longest = max(image.size.width, image.size.height)
+    let scale = min(1, 1600 / max(longest, 1))
+    let size = CGSize(width: image.size.width * scale, height: image.size.height * scale)
+    let format = UIGraphicsImageRendererFormat()
+    format.scale = 1
+    let small = UIGraphicsImageRenderer(size: size, format: format).image { _ in
+      image.draw(in: CGRect(origin: .zero, size: size))
+    }
+    let url = FileManager.default.temporaryDirectory
+      .appendingPathComponent(UUID().uuidString + ".jpg")
+    guard let jpeg = small.jpegData(compressionQuality: 0.8),
+      (try? jpeg.write(to: url, options: .completeFileProtection)) != nil
+    else {
+      return FlutterError(code: "failed", message: nil, details: nil)
+    }
+    var text: [String] = []
+    if read, let cg = small.cgImage {
+      let request = VNRecognizeTextRequest()
+      request.recognitionLevel = .accurate
+      request.usesLanguageCorrection = false
+      try? VNImageRequestHandler(cgImage: cg, options: [:]).perform([request])
+      text = (request.results ?? []).compactMap { $0.topCandidates(1).first?.string }
+    }
+    return ["path": url.path, "text": text] as [String: Any]
   }
 }
