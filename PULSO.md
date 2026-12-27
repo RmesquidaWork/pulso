@@ -17,3 +17,4 @@ No se toca el Bluetooth, la base de datos ni los cálculos.
 
 Si algún día la distribuyes, TRADEMARKS.md exige quitar también el nombre y el
 logo de OpenStrap que siguen apareciendo dentro de la app.
+

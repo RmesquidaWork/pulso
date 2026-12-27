@@ -1,4 +1,4 @@
-# Personal build: produces an unsigned .ipa to sideload.
+# Personal iPhone build: produces an unsigned .ipa to sideload.
 # Needs no secrets. Runs when app code changes on the pulso branch.
 name: pulso-ios
 
