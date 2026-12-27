@@ -24,7 +24,7 @@ class ActivationAnswers {
 
   static Map<int, ActivationAnswer> all() {
     try {
-      final j = jsonDecode(Prefs.getString('pulso.activation_answers', '{}'));
+      final j = jsonDecode(Prefs.getString(_key, '{}'));
       return {
         for (final e in (j as Map).entries)
           int.parse(e.key as String):

@@ -97,11 +97,16 @@ class _DayPlanScreenState extends DetailState<DayPlanScreen, DayPlanData> {
   @override
   DayPlanData shape(DayPlanData? last) => const DayPlanData();
 
-  int get _goal => Prefs.getInt('pulso.weekly_sessions', 3);
-  int get _prep => Prefs.getInt('pulso.prep_min', 90);
+  int get _goal => Prefs.getInt(_kGoal, 3);
+  int get _prep => Prefs.getInt(_kPrep, 90);
 
-  void _set(String key, int v) {
-    Prefs.setInt(key, v);
+  void _setGoal(int v) {
+    Prefs.setInt(_kGoal, v);
+    setState(() {});
+  }
+
+  void _setPrep(int v) {
+    Prefs.setInt(_kPrep, v);
     setState(() {});
   }
 
@@ -219,8 +224,8 @@ class _DayPlanScreenState extends DetailState<DayPlanScreen, DayPlanData> {
               '$rec${d.trained} de $goal días entrenados esta semana.'),
           const SizedBox(height: S.x3),
           _Stepper('Días por semana', '$goal',
-              onDown: goal > 1 ? () => _set(_kGoal, goal - 1) : null,
-              onUp: goal < 7 ? () => _set(_kGoal, goal + 1) : null),
+              onDown: goal > 1 ? () => _setGoal(goal - 1) : null,
+              onUp: goal < 7 ? () => _setGoal(goal + 1) : null),
         ]),
       ),
     );
@@ -256,8 +261,8 @@ class _DayPlanScreenState extends DetailState<DayPlanScreen, DayPlanData> {
           const SizedBox(height: S.x3),
           if (d.calendarOn)
             _Stepper('Antes de lo primero necesito', '$prep min',
-                onDown: prep > 30 ? () => _set(_kPrep, prep - 15) : null,
-                onUp: prep < 180 ? () => _set(_kPrep, prep + 15) : null)
+                onDown: prep > 30 ? () => _setPrep(prep - 15) : null,
+                onUp: prep < 180 ? () => _setPrep(prep + 15) : null)
           else
             detailLinkRow(c, LucideIcons.calendar, 'Usar mi calendario',
                 'Para adelantar la hora si madrugas', _calendar),

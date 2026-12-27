@@ -12,6 +12,7 @@ import 'backup_support.dart';
 // Deliberately independent of kPrefsNotBackedUp. Changing production policy
 // must not silently change the expected export. Add new settings here by hand.
 const _mustTravel = {
+  'pulso.activation_answers', 'pulso.prep_min', 'pulso.weekly_sessions',
   'theme_choice', 'locale_override', 'units_system', 'clock_format',
   'local_profile_json', 'onboarding_choice',
   'backup.cadence', 'gesture_double_tap', 'band.strap_name',

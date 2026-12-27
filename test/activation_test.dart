@@ -167,7 +167,7 @@ void main() {
 
     await show(syntheticActivation());
     expect(find.text('Alto'), findsOneWidget);
-    expect(find.textContaining('Café'), findsOneWidget);
+    expect(find.textContaining('Cerca: Café'), findsOneWidget);
     expect(find.textContaining('no emociones'), findsOneWidget);
 
     await show(const ActivationData(day: '2026-10-09', learned: 1));
