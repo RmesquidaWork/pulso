@@ -88,14 +88,14 @@ void main() {
     await t.pumpAndSettle();
     await _print(t, b, 'PNGC');
 
-    final d = GlobalKey();
+    final diary = GlobalKey();
     t.view.physicalSize = const Size(390, 1300);
     await t.pumpWidget(MaterialApp(
       theme: buildTheme(Brightness.dark),
-      home: RepaintBoundary(key: d, child: DiaryScreen(data: syntheticDiary())),
+      home: RepaintBoundary(key: diary, child: DiaryScreen(data: syntheticDiary())),
     ));
     await t.pumpAndSettle();
-    await _print(t, d, 'PNGD');
+    await _print(t, diary, 'PNGD');
   }, skip: Platform.environment['PULSO_RENDER'] == null);
 }
 
