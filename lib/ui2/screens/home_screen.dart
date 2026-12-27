@@ -91,6 +91,7 @@ import '../profile/wearable_numbers.dart'
 import '../ui2.dart';
 import '../skeleton/async_section.dart';
 import '../guides/help_entry.dart';
+import 'activation_day.dart' show ActivationScreen;
 import 'ai_briefing.dart' show AiBriefingScreen;
 import 'coach.dart';
 import 'detected_activities.dart';
@@ -2161,10 +2162,14 @@ class _HeroRing extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(horizontal: S.x12),
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
-                    child: Figure(r.value,
-                        section: r.kind,
-                        style: F.hero.copyWith(
-                            color: r.provisional ? p.ink3 : p.ink)),
+                    // Slow: a refreshed score fades in place like every reading.
+                    child: Slow(
+                      section: r.kind,
+                      child: Figure(r.value,
+                          section: r.kind,
+                          style: F.hero.copyWith(
+                              color: r.provisional ? p.ink3 : p.ink)),
+                    ),
                   ),
                 )
               else
@@ -2177,12 +2182,23 @@ class _HeroRing extends StatelessWidget {
               style: F.over.copyWith(color: p.ink3),
               textAlign: TextAlign.center),
           const SizedBox(height: S.x1),
-          Figure(presentationText(l, r.sub),
-              section: r.kind,
-              style: F.say.copyWith(color: p.ink),
-              textAlign: TextAlign.center),
+          Slow(
+            section: r.kind,
+            child: Figure(presentationText(l, r.sub),
+                section: r.kind,
+                style: F.say.copyWith(color: p.ink),
+                textAlign: TextAlign.center),
+          ),
         ] else
-          _RingText(r, align: TextAlign.center),
+          // As tall as the scored label and sentence, so the card does not
+          // jump when the score arrives.
+          ConstrainedBox(
+            constraints: BoxConstraints(
+                minHeight: MediaQuery.textScalerOf(c).scale(14) +
+                    S.x1 +
+                    MediaQuery.textScalerOf(c).scale(28)),
+            child: _RingText(r, align: TextAlign.center),
+          ),
       ]),
     );
   }
@@ -3669,6 +3685,13 @@ class _HomeScreenState extends State<HomeScreen>
         const CommunityNudge(),
       ],
       if (!bare) ...[
+        // ── Pulso: when today was calm and when it was not ──
+        // It is a score, so no-scores mode has no door to it.
+        if (!VitalsOnlyMode.instance.on) ...[
+          detailLinkRow(c, LucideIcons.activity, 'Estrés del día',
+              'Calma y activación, minuto a minuto',
+              () => go(c, ActivationScreen(day: _day))),
+        ],
 
         // ── the rollup was withheld, not absent ──
         if (stale != null) ...[const SizedBox(height: S.x3), Slow(section: HomeSection.core, child: stale)],

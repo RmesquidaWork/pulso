@@ -1,4 +1,5 @@
 // The Home / Health / drill-down screens, and the plumbing they share.
+export 'activation_day.dart';
 export 'advanced.dart';
 export 'ai_briefing.dart';
 export 'beats.dart';

@@ -8,12 +8,14 @@ No es oficial ni está avalada por OpenStrap ni por WHOOP.
 
 - Portada: la recuperación manda, con su nota dentro de un anillo grande; debajo, esfuerzo y sueño.
 - Escala de 91 marcas para la recuperación, cifras en Newsreader (licencia OFL) y paleta cálida.
+- Estrés del día: calma, activado y alto, minuto a minuto, comparado contigo mismo. Mide activación del cuerpo, no emociones, y no envía avisos (`lib/stress/activation.dart`).
 - Icono propio.
 - Tema casi negro, y modo oscuro por defecto (se puede cambiar en Ajustes).
 - La app se llama "Pulso" en la pantalla de inicio.
 - Compilación propia para iPhone (`.github/workflows/pulso-ios.yml`), sin claves privadas.
 
-No se toca el Bluetooth, la base de datos ni los cálculos.
+No se toca el Bluetooth, la base de datos ni los cálculos originales.
+El estrés del día se calcula al abrir la pantalla con las curvas ya guardadas.
 
 Si algún día la distribuyes, TRADEMARKS.md exige quitar también el nombre y el
 logo de OpenStrap que siguen apareciendo dentro de la app.

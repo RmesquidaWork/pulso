@@ -13,6 +13,8 @@ import 'package:openstrap_edge/models/metric.dart';
 import 'package:openstrap_edge/ui2/screens/screens.dart';
 import 'package:openstrap_edge/ui2/ui2.dart';
 
+import 'activation_test.dart' show syntheticActivation;
+
 Metric _m(num v) => Metric(value: v, confidence: .8, tier: MetricTier.high);
 
 Future<void> _font(String family, List<String> files) async {
@@ -60,7 +62,25 @@ void main() {
       ),
     ));
     await t.pumpAndSettle();
-    await t.runAsync(() async {
+    await _print(t, key, 'PNG');
+
+    // The stress screen, on the synthetic day the calculation is tested with.
+    final a = GlobalKey();
+    t.view.physicalSize = const Size(390, 1500);
+    await t.pumpWidget(MaterialApp(
+      theme: buildTheme(Brightness.dark),
+      home: RepaintBoundary(
+        key: a,
+        child: ActivationScreen(day: '2026-10-08', data: syntheticActivation()),
+      ),
+    ));
+    await t.pumpAndSettle();
+    await _print(t, a, 'PNGB');
+  }, skip: Platform.environment['PULSO_RENDER'] == null);
+}
+
+Future<void> _print(WidgetTester t, GlobalKey key, String tag) =>
+    t.runAsync(() async {
       final b =
           key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
       final img = await b.toImage();
@@ -68,8 +88,6 @@ void main() {
       final s = base64Encode(png!.buffer.asUint8List());
       for (var i = 0; i < s.length; i += 800) {
         // ignore: avoid_print
-        print('PNG:${s.substring(i, i + 800 > s.length ? s.length : i + 800)}');
+        print('$tag:${s.substring(i, i + 800 > s.length ? s.length : i + 800)}');
       }
     });
-  }, skip: Platform.environment['PULSO_RENDER'] == null);
-}

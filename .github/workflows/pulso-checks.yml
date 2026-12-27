@@ -4,7 +4,7 @@ name: pulso-checks
 on:
   workflow_dispatch:
   push:
-    branches: [pulso]
+    branches: [pulso, 'pulso-*']
 
 permissions:
   contents: read
@@ -35,16 +35,22 @@ jobs:
           PULSO_RENDER: '1'
         run: flutter test test/pulso_render_test.dart
 
-      - name: Test the home, theme and layout first
+      - name: Test what Pulso changes
         run: >
           flutter test
+          test/activation_test.dart
           test/pulso_home_test.dart
-          test/home_ring_card_test.dart
-          test/home_strain_target_ring_test.dart
-          test/ui2_home_day_switcher_test.dart
+          test/home_*_test.dart
+          test/ui2_home_*_test.dart
+          test/day_timeline*_test.dart
+          test/loading_contract
+          test/ui2/guide_r7_hover_test.dart
+          test/ui2/guide_conformance_test.dart
+          test/ui2_loading_tabs_read_owner_test.dart
           test/russian_gallery_layout_test.dart
           test/ui2_contrast_test.dart
           test/ui2_tokens_test.dart
+          test/copy_jargon_guard_test.dart
 
       # About an hour: only when started by hand.
       - name: Test everything
