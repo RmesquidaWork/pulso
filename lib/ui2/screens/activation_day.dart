@@ -213,7 +213,7 @@ List<Widget> activationBody(BuildContext c, ActivationData d) {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              for (final h in ['0 h', '6 h', '12 h', '18 h', '24 h'])
+              for (final h in ['0', '6', '12', '18', '24 h'])
                 Text(h, style: F.over.copyWith(color: p.ink3)),
             ],
           ),

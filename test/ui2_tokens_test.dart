@@ -382,6 +382,9 @@ const _notComponents = {
   // `what_changed` and their empty and calibrating states — along with the one
   // row component each is built out of.
   'DayTimelineScreen', 'WhatChangedScreen',
+  // Pulso's stress day: a Scaffold route that reads up to 15 stored days,
+  // pumped by test/activation_test.dart.
+  'ActivationScreen',
   // Two more day/history Scaffold routes. `NapsScreen` resolves a day, reads
   // the bundle AND `sleep_nap`, and every control on it writes an edit and
   // forces a re-derive; `FindingsLog` is a Scaffold over a recomputed history.
