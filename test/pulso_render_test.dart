@@ -34,7 +34,7 @@ void main() {
           ['Manrope/Manrope-400.ttf', 'Manrope/Manrope-600.ttf']);
     });
     t.view.devicePixelRatio = 1;
-    t.view.physicalSize = const Size(800, 560);
+    t.view.physicalSize = const Size(800, 640);
     addTearDown(t.view.reset);
     final key = GlobalKey();
     HomeData d(num? r) => HomeData(

@@ -302,14 +302,14 @@ class DayActivation {
     }
   }
 
-  /// The day in order. Anything under five minutes that is not itself a level
+  /// The day in order. Anything of five minutes or less that is not itself a level
   /// joins the stretch before it, so the list reads as a day, not as noise.
   List<ActivationBlock> get blocks {
     final out = <ActivationBlock>[];
     void add(BodyState s, int a, int b) {
       if (out.isNotEmpty &&
           (out.last.state == s ||
-              (b - a < 5 && s != BodyState.active && s != BodyState.high))) {
+              (b - a <= 5 && s != BodyState.active && s != BodyState.high))) {
         out[out.length - 1] =
             ActivationBlock(out.last.state, out.last.from, start + b * 60);
       } else {

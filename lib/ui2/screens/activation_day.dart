@@ -11,6 +11,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../data/local_repository.dart';
 import '../../l10n/app_localizations.dart';
+import '../../state/clock_format.dart' show use24HourClock;
 import '../../stress/activation.dart';
 import '../ui2.dart';
 import 'day_timeline.dart' show Moment, TimelineData;
@@ -140,7 +141,11 @@ Color _color(P p, BodyState s) => switch (s) {
       BodyState.noData => p.track,
     };
 
-String _dur(int m) => m < 60 ? '$m min' : '${m ~/ 60} h ${m % 60} min';
+String _dur(int m) => m < 60
+    ? '$m min'
+    : m % 60 == 0
+        ? '${m ~/ 60} h'
+        : '${m ~/ 60} h ${m % 60} min';
 
 /// Logged shortly before or during [b]. Adjacency on a clock, never a cause.
 List<Moment> momentsNear(ActivationBlock b, List<Moment> all) => [
@@ -262,7 +267,7 @@ class _BlockRow extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: S.x3),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           SizedBox(
-            width: MediaQuery.textScalerOf(c).scale(64),
+            width: MediaQuery.textScalerOf(c).scale(use24HourClock ? 58 : 84),
             child: Text(clockOfTs(b.from), style: F.n17.copyWith(color: p.ink3)),
           ),
           Icon(_icon(b.state),
