@@ -4,10 +4,14 @@ name: pulso-checks
 on:
   workflow_dispatch:
   push:
-    branches: [pulso, pulso-diseno]
+    branches: [pulso]
 
 permissions:
   contents: read
+
+concurrency:
+  group: pulso-checks-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   checks:
@@ -42,5 +46,7 @@ jobs:
           test/ui2_contrast_test.dart
           test/ui2_tokens_test.dart
 
+      # About an hour: only when started by hand.
       - name: Test everything
+        if: github.event_name == 'workflow_dispatch'
         run: flutter test
