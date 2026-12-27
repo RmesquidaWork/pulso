@@ -4,6 +4,11 @@ name: pulso-ios
 
 on:
   workflow_dispatch:
+    inputs:
+      mac:
+        type: choice
+        options: [macos-26-intel, macos-26]
+        default: macos-26-intel
   push:
     branches: [pulso]
     paths: ['lib/**', 'ios/**', 'assets/**', 'pubspec.*', '.github/workflows/pulso-ios.yml']
@@ -19,8 +24,9 @@ jobs:
   # Standard Mac runner: upstream's xcode-27 image is a preview and can queue
   # for a long time. An older SDK only affects the unfolded iPhone Duo.
   ios:
-    # One Mac per build. The Apple-silicon runners were out of capacity.
-    runs-on: macos-26-intel
+    # One Mac per build. By hand, pick the other kind when one is stuck.
+    runs-on: ${{ inputs.mac || 'macos-26-intel' }}
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
         with:
@@ -35,7 +41,15 @@ jobs:
 
       - run: dart pub global activate flutterfire_cli 1.4.0
 
-      - run: flutter pub get
+      # The network on these machines can hang; give up and try again.
+      - run: |
+          for i in 1 2 3; do
+            flutter pub get & p=$!
+            ( sleep 300; kill $p 2>/dev/null ) & w=$!
+            if wait $p; then kill $w 2>/dev/null; exit 0; fi
+            kill $w 2>/dev/null || true
+          done
+          exit 1
 
       - name: Build unsigned iOS app
         run: flutter build ios --release --no-codesign --dart-define-from-file=.env
