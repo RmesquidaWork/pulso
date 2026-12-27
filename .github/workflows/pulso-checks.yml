@@ -40,6 +40,7 @@ jobs:
           flutter test
           test/activation_test.dart
           test/day_plan_test.dart
+          test/diary_test.dart
           test/backup/pref_types_guard_test.dart
           test/backup/settings_audit_guard_test.dart
           test/calendar_coach_failed_read_test.dart

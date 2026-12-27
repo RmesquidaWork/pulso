@@ -107,8 +107,10 @@ anything.
 - **A barcode you have scanned before is answered from your own phone.** The
   App keeps a local copy of what it has fetched, so re-scanning the same packet
   asks nobody anything.
-- **The camera reads digits and nothing else.** No photo is taken, stored or
-  sent. Declining camera access leaves the rest of the food log working.
+- **The barcode camera reads digits and nothing else.** No photo is taken,
+  stored or sent. (The diary's own photos, of meals and of the scale, are taken
+  only when you ask, stay in the app's private folder and are read on the
+  phone.) Declining camera access leaves the rest of the food log working.
 - **Everything still works with it off.** Typing the numbers off the pack was
   always the way in and still is.
 

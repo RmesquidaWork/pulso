@@ -15,6 +15,7 @@ import 'package:openstrap_edge/ui2/ui2.dart';
 
 import 'activation_test.dart' show syntheticActivation;
 import 'day_plan_test.dart' show syntheticPlan;
+import 'diary_test.dart' show syntheticDiary;
 
 Metric _m(num v) => Metric(value: v, confidence: .8, tier: MetricTier.high);
 
@@ -86,6 +87,15 @@ void main() {
     ));
     await t.pumpAndSettle();
     await _print(t, b, 'PNGC');
+
+    final d = GlobalKey();
+    t.view.physicalSize = const Size(390, 1300);
+    await t.pumpWidget(MaterialApp(
+      theme: buildTheme(Brightness.dark),
+      home: RepaintBoundary(key: d, child: DiaryScreen(data: syntheticDiary())),
+    ));
+    await t.pumpAndSettle();
+    await _print(t, d, 'PNGD');
   }, skip: Platform.environment['PULSO_RENDER'] == null);
 }
 

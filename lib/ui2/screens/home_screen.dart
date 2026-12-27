@@ -97,6 +97,7 @@ import 'coach.dart';
 import 'detected_activities.dart';
 import 'day_plan_screen.dart' show DayPlanScreen;
 import 'day_timeline.dart' show DayTimelineScreen;
+import 'diary_screen.dart' show DiaryScreen;
 import 'health_screen.dart' show skinTempText;
 import 'metric_detail.dart';
 import 'readiness_detail.dart';
@@ -3696,6 +3697,9 @@ class _HomeScreenState extends State<HomeScreen>
             const SizedBox(height: S.x3),
             detailLinkRow(c, LucideIcons.listChecks, 'Tu plan de hoy',
                 'Comer, moverte y dormir', () => go(c, const DayPlanScreen())),
+            const SizedBox(height: S.x3),
+            detailLinkRow(c, LucideIcons.notebookPen, 'Diario',
+                'Peso, comida y fotos', () => go(c, const DiaryScreen())),
           ],
         ],
 

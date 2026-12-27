@@ -388,6 +388,9 @@ const _notComponents = {
   // Pulso's plan: a Scaffold route over the profile, food log, sessions and
   // calendar, pumped by test/day_plan_test.dart.
   'DayPlanScreen',
+  // Pulso's diary and its weight sheet: camera, files and the journal, pumped
+  // by test/diary_test.dart.
+  'DiaryScreen', 'WeightSheet',
   // Two more day/history Scaffold routes. `NapsScreen` resolves a day, reads
   // the bundle AND `sleep_nap`, and every control on it writes an edit and
   // forces a re-derive; `FindingsLog` is a Scaffold over a recomputed history.
