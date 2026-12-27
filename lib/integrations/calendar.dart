@@ -66,6 +66,35 @@ Future<String> calendarForCoach({int daysAhead = 2, DeviceCalendarPlugin? plugin
   return jsonEncode({'from': now.toIso8601String(), 'events': [for (final o in out) o.json]});
 }
 
+/// Start of the first timed event on the morning of [day] (05:00-14:00), for
+/// tonight's bed limit. Stays on the phone. Null when there is none, or when
+/// the calendar is off or could not be read: no event is not a free morning,
+/// so the caller must not say it is.
+Future<DateTime?> firstMorningEvent(DateTime day, {DeviceCalendarPlugin? plugin}) async {
+  try {
+    if (!await calendarEnabled()) return null;
+    final p = plugin ?? DeviceCalendarPlugin();
+    if (!((await p.hasPermissions()).data ?? false)) return null;
+    final from = DateTime(day.year, day.month, day.day, 5);
+    final to = DateTime(day.year, day.month, day.day, 14);
+    DateTime? first;
+    for (final c in (await p.retrieveCalendars()).data ?? const <Calendar>[]) {
+      final events = (await p.retrieveEvents(
+              c.id, RetrieveEventsParams(startDate: from, endDate: to))).data;
+      for (final e in events ?? const <Event>[]) {
+        final s = e.start?.toLocal();
+        if (s == null || (e.allDay ?? false) || e.status == EventStatus.Canceled) continue;
+        // One already running at 05:00 is not a reason to get up.
+        if (s.isBefore(from) || !s.isBefore(to)) continue;
+        if (first == null || s.isBefore(first)) first = s;
+      }
+    }
+    return first;
+  } catch (_) {
+    return null;
+  }
+}
+
 /// Adds one event to the phone's default writable calendar.
 Future<String> addCalendarEvent(
     {required String title, required DateTime start, required DateTime end, String? note}) async {

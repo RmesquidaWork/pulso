@@ -9,6 +9,8 @@ No es oficial ni está avalada por OpenStrap ni por WHOOP.
 - Portada: la recuperación manda, con su nota dentro de un anillo grande; debajo, esfuerzo y sueño.
 - Escala de 91 marcas para la recuperación, cifras en Newsreader (licencia OFL) y paleta cálida.
 - Estrés del día: calma, activado y alto, minuto a minuto, comparado contigo mismo. Mide activación del cuerpo, no emociones, y no envía avisos (`lib/stress/activation.dart`).
+- "¿Qué era?": un toque para decir si un momento activado fue estrés, café, calor u otra cosa.
+- Tu plan de hoy: proteína que falta, días entrenados y hora límite para acostarte según lo primero de mañana.
 - Icono propio.
 - Tema casi negro, y modo oscuro por defecto (se puede cambiar en Ajustes).
 - La app se llama "Pulso" en la pantalla de inicio.

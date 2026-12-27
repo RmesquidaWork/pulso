@@ -13,6 +13,7 @@ import '../../data/local_repository.dart';
 import '../../l10n/app_localizations.dart';
 import '../../state/clock_format.dart' show use24HourClock;
 import '../../stress/activation.dart';
+import '../../stress/activation_answers.dart';
 import '../ui2.dart';
 import 'day_timeline.dart' show Moment, TimelineData;
 import 'detail_load.dart';
@@ -262,7 +263,9 @@ class _BlockRow extends StatelessWidget {
     final p = P.of(c);
     final level = b.state == BodyState.active || b.state == BodyState.high;
     final quiet = b.state == BodyState.noData || b.state == BodyState.moving;
-    return MergeSemantics(
+    // Not merged when there are answers to tap: each one is its own control.
+    return Semantics(
+      container: true,
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: S.x3),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -285,10 +288,65 @@ class _BlockRow extends StatelessWidget {
                 Text(
                     'Cerca: ${near.take(3).map((m) => '${m.title} (${clockOfTs(m.at)})').join(', ')}',
                     style: F.cap.copyWith(color: p.ink3)),
+              if (level) _Ask(b, key: ValueKey(b.from)),
             ]),
           ),
         ]),
       ),
+    );
+  }
+}
+
+/// "¿He acertado?" One tap answers it, another changes it.
+class _Ask extends StatefulWidget {
+  const _Ask(this.b, {super.key});
+  final ActivationBlock b;
+
+  @override
+  State<_Ask> createState() => _AskState();
+}
+
+class _AskState extends State<_Ask> {
+  late ActivationAnswer? _answer =
+      ActivationAnswers.of(widget.b, ActivationAnswers.all());
+
+  @override
+  Widget build(BuildContext c) {
+    final p = P.of(c);
+    return Padding(
+      padding: const EdgeInsets.only(top: S.x2),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(_answer == null ? '¿Qué era?' : 'Lo que me has dicho',
+            style: F.over.copyWith(color: p.ink3)),
+        Wrap(spacing: S.x2, children: [
+          for (final a in ActivationAnswer.values)
+            Semantics(
+              selected: a == _answer,
+              child: Pressable(
+                semanticLabel: a.label,
+                onTap: () {
+                  ActivationAnswers.set(widget.b, a);
+                  setState(() => _answer = a);
+                },
+                child: Center(
+                  widthFactor: 1,
+                  heightFactor: 1,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: S.x3, vertical: S.x1),
+                    decoration: BoxDecoration(
+                      color: a == _answer ? p.fill(C.greenD) : p.card2,
+                      borderRadius: R.rPill,
+                    ),
+                    child: Text(a.label,
+                        style: F.cap.copyWith(
+                            color: a == _answer ? p.inkOnFill : p.ink2)),
+                  ),
+                ),
+              ),
+            ),
+        ]),
+      ]),
     );
   }
 }

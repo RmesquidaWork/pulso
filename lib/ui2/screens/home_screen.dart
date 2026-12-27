@@ -95,6 +95,7 @@ import 'activation_day.dart' show ActivationScreen;
 import 'ai_briefing.dart' show AiBriefingScreen;
 import 'coach.dart';
 import 'detected_activities.dart';
+import 'day_plan_screen.dart' show DayPlanScreen;
 import 'day_timeline.dart' show DayTimelineScreen;
 import 'health_screen.dart' show skinTempText;
 import 'metric_detail.dart';
@@ -3691,6 +3692,11 @@ class _HomeScreenState extends State<HomeScreen>
           detailLinkRow(c, LucideIcons.activity, 'Estrés del día',
               'Calma y activación, minuto a minuto',
               () => go(c, ActivationScreen(day: _day))),
+          if (isToday) ...[
+            const SizedBox(height: S.x3),
+            detailLinkRow(c, LucideIcons.listChecks, 'Tu plan de hoy',
+                'Comer, moverte y dormir', () => go(c, const DayPlanScreen())),
+          ],
         ],
 
         // ── the rollup was withheld, not absent ──

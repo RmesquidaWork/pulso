@@ -14,6 +14,7 @@ import 'package:openstrap_edge/ui2/screens/screens.dart';
 import 'package:openstrap_edge/ui2/ui2.dart';
 
 import 'activation_test.dart' show syntheticActivation;
+import 'day_plan_test.dart' show syntheticPlan;
 
 Metric _m(num v) => Metric(value: v, confidence: .8, tier: MetricTier.high);
 
@@ -66,7 +67,7 @@ void main() {
 
     // The stress screen, on the synthetic day the calculation is tested with.
     final a = GlobalKey();
-    t.view.physicalSize = const Size(390, 1500);
+    t.view.physicalSize = const Size(390, 1700);
     await t.pumpWidget(MaterialApp(
       theme: buildTheme(Brightness.dark),
       home: RepaintBoundary(
@@ -76,6 +77,15 @@ void main() {
     ));
     await t.pumpAndSettle();
     await _print(t, a, 'PNGB');
+
+    final b = GlobalKey();
+    t.view.physicalSize = const Size(390, 1000);
+    await t.pumpWidget(MaterialApp(
+      theme: buildTheme(Brightness.dark),
+      home: RepaintBoundary(key: b, child: DayPlanScreen(data: syntheticPlan())),
+    ));
+    await t.pumpAndSettle();
+    await _print(t, b, 'PNGC');
   }, skip: Platform.environment['PULSO_RENDER'] == null);
 }
 

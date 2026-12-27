@@ -39,6 +39,10 @@ jobs:
         run: >
           flutter test
           test/activation_test.dart
+          test/day_plan_test.dart
+          test/backup/pref_types_guard_test.dart
+          test/backup/settings_audit_guard_test.dart
+          test/calendar_coach_failed_read_test.dart
           test/pulso_home_test.dart
           test/home_*_test.dart
           test/ui2_home_*_test.dart
